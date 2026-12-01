@@ -37,8 +37,12 @@ def bbox_from_mask(mask, margin_vox):
 
 def resample_like(mask_vol, ref):
     """比較マスクを CT 格子へ（最近傍）。同一格子ならそのまま。"""
-    if mask_vol.data.shape == ref.data.shape and np.allclose(mask_vol.spacing, ref.spacing) and \
-            np.allclose(mask_vol.origin, ref.origin, atol=1e-3):
+    if (
+        mask_vol.data.shape == ref.data.shape
+        and np.array_equal(mask_vol.spacing, ref.spacing)
+        and np.array_equal(mask_vol.origin, ref.origin)
+        and np.array_equal(mask_vol.direction, ref.direction)
+    ):
         return mask_vol.data > 0
     import SimpleITK as sitk
     img = sitk.GetImageFromArray((mask_vol.data > 0).astype(np.uint8))
